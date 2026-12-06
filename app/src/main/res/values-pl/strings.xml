@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ikony paska stanu</string>
+    <string name="subtitle">Wybierz, które ikony mają być widoczne</string>
+    <string name="reset">Przywróć domyślne</string>
+    <string name="preview_description">Podgląd włączonych ikon</string>
+    <string name="permission_title">Brak uprawnienia</string>
+    <string name="permission_body">Aplikacja zmieni ikony dopiero po nadaniu uprawnienia. Podłącz telefon do komputera i uruchom raz to polecenie:</string>
+
+    <string name="group_connectivity">Łączność</string>
+    <string name="slot_wifi">Wi-Fi</string>
+    <string name="slot_mobile">Sieć komórkowa</string>
+    <string name="slot_stacked_mobile">Dwie karty SIM (wspólny wskaźnik)</string>
+    <string name="slot_airplane">Tryb samolotowy</string>
+    <string name="slot_bluetooth">Bluetooth</string>
+    <string name="slot_hotspot">Hotspot</string>
+    <string name="slot_vpn">VPN</string>
+    <string name="slot_nfc">NFC</string>
+    <string name="slot_ims">VoLTE i VoWiFi</string>
+    <string name="slot_satellite">Łączność satelitarna</string>
+    <string name="slot_ethernet">Ethernet</string>
+    <string name="slot_data_saver">Oszczędzanie danych</string>
+    <string name="slot_network_speed">Prędkość sieci</string>
+    <string name="slot_cast">Przesyłanie ekranu</string>
+
+    <string name="group_sound">Dźwięk i powiadomienia</string>
+    <string name="slot_volume">Wibracje</string>
+    <string name="slot_mute">Wyciszony dzwonek</string>
+    <string name="slot_zen">Nie przeszkadzać</string>
+    <string name="slot_alarm_clock">Budzik</string>
+    <string name="slot_headset">Słuchawki</string>
+    <string name="slot_speakerphone">Tryb głośnomówiący</string>
+
+    <string name="group_system">System</string>
+    <string name="slot_battery">Bateria</string>
+    <string name="slot_rotate">Autoobracanie</string>
+    <string name="slot_location">Lokalizacja</string>
+    <string name="slot_camera">Aparat</string>
+    <string name="slot_microphone">Mikrofon</string>
+    <string name="slot_sensors_off">Czujniki wyłączone</string>
+    <string name="slot_screen_record">Nagrywanie ekranu</string>
+    <string name="slot_connected_display">Podłączony wyświetlacz</string>
+    <string name="slot_managed_profile">Profil służbowy</string>
+    <string name="slot_ime">Klawiatura</string>
+    <string name="slot_sync_active">Synchronizacja</string>
+    <string name="slot_sync_failing">Błąd synchronizacji</string>
+
+    <string name="group_other">Inne</string>
+    <string name="slot_active_stylus">Rysik</string>
+    <string name="slot_active_stylus__external">Rysik (zewnętrzny ekran)</string>
+    <string name="slot_dual_space_profile">Profil Dual Space</string>
+    <string name="slot_vault_profile">Profil sejfu</string>
+    <string name="slot_secure">Zabezpieczenia</string>
+    <string name="slot_tty">TTY</string>
+    <string name="slot_cdma_eri">Roaming CDMA</string>
+    <string name="slot_data_connection">Połączenie danych</string>
+    <string name="slot_phone_signal">Sygnał telefonu</string>
+    <string name="slot_phone_evdo_signal">Sygnał EVDO</string>
+    <string name="slot_csg">Komórka CSG</string>
+    <string name="slot_felica_lock">Blokada FeliCa</string>
+</resources>

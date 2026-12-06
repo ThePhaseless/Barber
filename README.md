@@ -1,43 +1,53 @@
-# Ikony paska stanu
+# Status bar icons
 
-Aplikacja na Androida z jednym ekranem: przełączniki decydują, które ikony widać na pasku stanu. Listę ukrytych ikon zapisuje w `Settings.Secure` pod kluczem `icon_blacklist`, tym samym, z którego korzysta System UI Tuner. Powstała dla telefonu Motorola signature 27 z Androidem 17, bez roota.
+Polska wersja: [README.pl.md](README.pl.md)
 
-## Budowanie
+An Android app with one screen: switches decide which icons the status bar shows. Each row has the icon it controls, read from the phone's own System UI, and a preview above the list shows the icons that are switched on. The app stores the list of hidden icons in `Settings.Secure` under the key `icon_blacklist`, the same one System UI Tuner uses. It was made for a Motorola signature 27 phone on Android 17, without root.
 
-Potrzebne są JDK 21 i Android SDK z zaakceptowanymi licencjami. Platformę `android-37.1` wtyczka Androida pobiera sama przy pierwszym buildzie.
+## Language
+
+The app is in English and Polish and follows the system language. On Android 13 and later you can also pick its language in the system settings, under System, Languages, App languages.
+
+## Icons
+
+The icons come from the System UI package while the app runs, looked up by drawable name. The names are those of the phone the app was made for. On another phone a row whose drawable is missing has no icon, and its switch still works.
+
+## Building
+
+You need JDK 21 and an Android SDK with accepted licences. The Android plugin downloads the `android-37.1` platform by itself during the first build.
 
 ```sh
 ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:assembleDebug
 ```
 
-APK powstaje w `app/build/outputs/apk/debug/app-debug.apk`
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`
 
-## Instalacja
+## Installing
 
 ```sh
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant app.statusbaricons android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Uprawnienie nadaje się raz. Bez niego aplikacja pokazuje listę, ale przełączniki są wyłączone.
+The permission is granted once. Without it the app shows the list, but the switches are disabled.
 
-## Cofanie zmian
+## Undoing the changes
 
-Odinstalowanie aplikacji zostawia ustawienie w systemie. Do ikon domyślnych wraca przycisk „Przywróć domyślne” w aplikacji albo polecenie:
+Uninstalling the app leaves the setting in the system. The "Restore defaults" button in the app brings the default icons back, and so does this command:
 
 ```sh
 adb shell settings delete secure icon_blacklist
 ```
 
-## Testy
+## Tests
 
-Testy logiki działają na komputerze:
+The logic tests run on the computer:
 
 ```sh
 ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:testDebugUnitTest
 ```
 
-`SecureSettingAccessTest` działa na telefonie i sprawdza, czy aplikacja może czytać i zapisywać ustawienie. Po teście wraca poprzednia wartość.
+Two tests run on the phone. `SecureSettingAccessTest` checks that the app can read and write the setting, and puts the previous value back afterwards. `SystemUiIconsTest` checks that the icon of every row loads from System UI. It needs no permission and passes only on the phone the app was made for.
 
 ```sh
 ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
