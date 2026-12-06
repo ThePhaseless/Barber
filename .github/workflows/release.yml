@@ -67,7 +67,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.BARBER_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.BARBER_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.BARBER_KEY_ALIAS }}
+          KEY_ALIAS: ${{ vars.BARBER_KEY_ALIAS }} # not a secret: as one, Actions would mask "barber" in every log line
           KEY_PASSWORD: ${{ secrets.BARBER_KEY_PASSWORD }}
         run: |
           # The build job checked that the tag is "v" + versionName.
@@ -96,7 +96,10 @@ jobs:
           EXPECTED: ${{ vars.BARBER_CERT_SHA256 }}
         run: |
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-          actual=$("$apksigner" verify --print-certs "dist/barber-$VERSION.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          # build-tools 37 prints "V3.0 Signer: certificate SHA-256 digest: ...", older ones "Signer #1 certificate ...".
+          # sort -u leaves one line only when every signer has the same certificate.
+          actual=$("$apksigner" verify --print-certs "dist/barber-$VERSION.apk" | sed -n 's/^.*[Ss]igner.* certificate SHA-256 digest: //p' | sort -u)
+          echo "certificate: $actual"
           test -n "$EXPECTED"
           test "$actual" = "$EXPECTED"
       - name: Publish the release

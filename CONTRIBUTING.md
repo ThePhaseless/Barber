@@ -41,16 +41,16 @@ Secrets:
 | --- | --- |
 | `BARBER_KEYSTORE_BASE64` | The release keystore, base64-encoded: `base64 release.jks` |
 | `BARBER_KEYSTORE_PASSWORD` | The keystore's password |
-| `BARBER_KEY_ALIAS` | The alias of the release key in the keystore |
 | `BARBER_KEY_PASSWORD` | The key's password |
 
-Variable:
+Variables:
 
 | Name | Value |
 | --- | --- |
+| `BARBER_KEY_ALIAS` | The alias of the release key in the keystore |
 | `BARBER_CERT_SHA256` | The SHA-256 digest of the release certificate: 64 lowercase hex characters, no colons |
 
-To get the value of `BARBER_CERT_SHA256`, run this on an APK signed with the release key and copy what follows `Signer #1 certificate SHA-256 digest:`
+To get the value of `BARBER_CERT_SHA256`, run this on an APK signed with the release key and copy what follows `certificate SHA-256 digest:` (build-tools 37 prints `V3.0 Signer: certificate SHA-256 digest:`, older versions `Signer #1 certificate SHA-256 digest:`)
 
 ```sh
 apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
