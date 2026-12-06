@@ -29,7 +29,7 @@ Pobierz `barber-<wersja>.apk` z najnowszego wydania i zainstaluj. Barber działa
 
 https://github.com/ThePhaseless/barber/releases/latest
 
-Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem `WRITE_SECURE_SETTINGS`, które można nadać tylko przez ADB. Wystarczy zrobić to raz, a aplikacja pokazuje te same kroki, gdy startuje bez uprawnienia:
+Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem `WRITE_SECURE_SETTINGS`, które można nadać tylko przez ADB. Wystarczy zrobić to raz, a aplikacja pokazuje skróconą wersję tych kroków, gdy startuje bez uprawnienia:
 
 1. W telefonie otwórz Ustawienia, potem Informacje o telefonie, i dotknij siedem razy pozycji Numer kompilacji. To odblokuje Opcje programisty.
 2. W Opcjach programisty włącz Debugowanie USB.

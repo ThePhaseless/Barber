@@ -29,7 +29,7 @@ Download `barber-<version>.apk` from the latest release and install it. Barber r
 
 https://github.com/ThePhaseless/barber/releases/latest
 
-Android lets an app change the status bar icons only with the `WRITE_SECURE_SETTINGS` permission, which can only be granted over ADB. You only need to do this once, and the app shows the same steps when it starts without the permission:
+Android lets an app change the status bar icons only with the `WRITE_SECURE_SETTINGS` permission, which can only be granted over ADB. You only need to do this once, and the app shows a short version of these steps when it starts without the permission:
 
 1. On the phone, open Settings, then About phone, and tap Build number seven times. This unlocks Developer options.
 2. In Developer options, turn on USB debugging.
