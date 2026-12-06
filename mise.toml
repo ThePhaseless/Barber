@@ -1,0 +1,6 @@
+# Toolchain pins. CI installs these with jdx/mise-action, and Renovate keeps them current.
+[tools]
+java = "temurin-21"
+ktlint = "1.8.0"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"

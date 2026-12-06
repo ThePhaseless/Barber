@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # A versioned label, so Renovate offers the next Ubuntu as a PR that CI tests first.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      # Checks the wrapper jar against Gradle's published checksums and caches Gradle's files.
+      # "basic" is the open-source cache; the default downloads a closed-source one.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+      - run: ktlint
+      - run: actionlint
+      # assembleRelease runs R8 and the resource shrinker; without the key the APK stays unsigned.
+      - run: >-
+          ./gradlew --console=plain
+          :app:lintDebug :app:testDebugUnitTest
+          :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+
+  # The one check the ruleset requires, so jobs can be added or renamed without touching the ruleset.
+  ci-ok:
+    if: always()
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.build.result }}" = success

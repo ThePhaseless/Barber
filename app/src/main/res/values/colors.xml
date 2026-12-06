@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher icon's colours, the same as in docs/logo.svg. -->
+    <color name="launcher_background">#D9E7CB</color>
+    <color name="launcher_foreground">#2F4A2B</color>
+</resources>

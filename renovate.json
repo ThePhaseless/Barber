@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Extends ThePhaseless/renovate-config, which groups minor, patch and digest updates and merges them once CI passes. The rules below add what this Android project needs.",
+  "extends": ["local>ThePhaseless/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Actions decide what CI runs and what builds the signed release: review every update. Their own group, so the preset's automerged group keeps merging the rest.",
+      "matchManagers": ["github-actions"],
+      "groupName": "CI actions",
+      "groupSlug": "ci-actions",
+      "automerge": false
+    },
+    {
+      "description": "The Android Gradle plugin, the Kotlin Compose compiler plugin and the Compose BOM have to fit each other, so they move in one PR. Minor and patch updates still merge by themselves when CI passes; a major one waits for a review.",
+      "matchPackageNames": [
+        "/^com\\.android\\.application/",
+        "/^com\\.android\\.tools\\.build:/",
+        "/^org\\.jetbrains\\.kotlin/",
+        "androidx.compose:compose-bom"
+      ],
+      "groupName": "Android build toolchain",
+      "groupSlug": "android-toolchain"
+    }
+  ]
+}

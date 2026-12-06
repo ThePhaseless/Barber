@@ -3,14 +3,32 @@
     <string name="app_name">Barber</string>
     <string name="subtitle">Wybierz, które ikony mają być widoczne</string>
     <string name="reset">Przywróć domyślne</string>
+    <string name="menu_more">Więcej opcji</string>
     <string name="preview_description">Podgląd włączonych ikon</string>
+    <string name="compatibility_note">Niektórzy producenci zmieniają interfejs systemu tak, że pomija to ustawienie dla części ikon albo dla wszystkich. Przełącznik, który nic nie zmienia na Twoim telefonie, jest jednym z nich.</string>
+
     <string name="permission_title">Brak uprawnienia</string>
-    <string name="permission_body">Aplikacja zmieni ikony dopiero po nadaniu uprawnienia. Podłącz telefon do komputera i uruchom raz to polecenie:</string>
+    <string name="permission_body">Barber zmieni ikony dopiero wtedy, gdy nadasz mu uprawnienie z komputera. Robisz to raz.</string>
+    <string name="permission_show">Pokaż instrukcję</string>
+    <string name="permission_dialog_title">Nadaj uprawnienie</string>
+    <string name="permission_dialog_intro">Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem WRITE_SECURE_SETTINGS, które nadaje się przez ADB. Robisz to raz.</string>
+    <string name="permission_step_1">1. W telefonie otwórz Ustawienia, potem Informacje o telefonie, i dotknij siedem razy pozycji Numer kompilacji. To odblokuje Opcje programisty.</string>
+    <string name="permission_step_2">2. W Opcjach programisty włącz Debugowanie USB.</string>
+    <string name="permission_step_3">3. Podłącz telefon do komputera, na którym jest ADB (Android SDK Platform Tools), i zaakceptuj pytanie na telefonie.</string>
+    <string name="permission_step_4">4. Uruchom na komputerze to polecenie:</string>
+    <string name="permission_step_5">5. Barber sam zauważy uprawnienie i to okno się zamknie.</string>
+    <string name="permission_note_oem">Xiaomi, Redmi i POCO: włącz też Debugowanie USB (ustawienia zabezpieczeń). OPPO, OnePlus i realme: włącz też Wyłącz monitorowanie uprawnień.</string>
+    <string name="permission_note_no_computer">Nie masz komputera? Powłoka ADB w samym telefonie, na przykład LADB albo aShell z Shizuku, uruchomi część polecenia po „adb shell”.</string>
+    <string name="permission_copy">Kopiuj polecenie</string>
+    <string name="permission_copied">Skopiowano polecenie</string>
+    <string name="permission_close">Zamknij</string>
 
     <string name="group_connectivity">Łączność</string>
     <string name="slot_wifi">Wi-Fi</string>
     <string name="slot_mobile">Sieć komórkowa</string>
     <string name="slot_stacked_mobile">Dwie karty SIM (wspólny wskaźnik)</string>
+    <string name="slot_call_strength">Siła sygnału połączeń</string>
+    <string name="slot_no_calling">Połączenia niedostępne</string>
     <string name="slot_airplane">Tryb samolotowy</string>
     <string name="slot_bluetooth">Bluetooth</string>
     <string name="slot_hotspot">Hotspot</string>
@@ -33,6 +51,7 @@
 
     <string name="group_system">System</string>
     <string name="slot_battery">Bateria</string>
+    <string name="slot_clock">Zegar</string>
     <string name="slot_rotate">Autoobracanie</string>
     <string name="slot_location">Lokalizacja</string>
     <string name="slot_camera">Aparat</string>
@@ -47,7 +66,7 @@
 
     <string name="group_other">Inne</string>
     <string name="slot_active_stylus">Rysik</string>
-    <string name="slot_active_stylus__external">Rysik (zewnętrzny ekran)</string>
+    <string name="slot_active_stylus__external">Rysik (ikona ustawiona przez aplikację)</string>
     <string name="slot_dual_space_profile">Profil Dual Space</string>
     <string name="slot_vault_profile">Profil sejfu</string>
     <string name="slot_secure">Zabezpieczenia</string>

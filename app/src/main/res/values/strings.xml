@@ -3,14 +3,32 @@
     <string name="app_name">Barber</string>
     <string name="subtitle">Choose which icons are visible</string>
     <string name="reset">Restore defaults</string>
+    <string name="menu_more">More options</string>
     <string name="preview_description">Preview of the icons that are switched on</string>
+    <string name="compatibility_note">Some manufacturers change System UI so that it ignores this setting for some icons or for all of them. A switch that changes nothing on your phone is one of those.</string>
+
     <string name="permission_title">Permission missing</string>
-    <string name="permission_body">The app can change the icons only after the permission is granted. Connect the phone to a computer and run this command once:</string>
+    <string name="permission_body">Barber can change the icons only after you grant it a permission from a computer. You do this once.</string>
+    <string name="permission_show">Show instructions</string>
+    <string name="permission_dialog_title">Grant the permission</string>
+    <string name="permission_dialog_intro">Android lets an app change the status bar icons only with the WRITE_SECURE_SETTINGS permission, which is granted over ADB. You do this once.</string>
+    <string name="permission_step_1">1. On the phone, open Settings, then About phone, and tap Build number seven times. This unlocks Developer options.</string>
+    <string name="permission_step_2">2. In Developer options, turn on USB debugging.</string>
+    <string name="permission_step_3">3. Connect the phone to a computer that has ADB (Android SDK Platform Tools) and accept the prompt on the phone.</string>
+    <string name="permission_step_4">4. Run this command on the computer:</string>
+    <string name="permission_step_5">5. Barber notices the permission by itself and this window closes.</string>
+    <string name="permission_note_oem">Xiaomi, Redmi and POCO: also turn on USB debugging (Security settings). OPPO, OnePlus and realme: also turn on Disable permission monitoring.</string>
+    <string name="permission_note_no_computer">No computer? An ADB shell on the phone itself, such as LADB or aShell with Shizuku, can run the part of the command after “adb shell”.</string>
+    <string name="permission_copy">Copy command</string>
+    <string name="permission_copied">Command copied</string>
+    <string name="permission_close">Close</string>
 
     <string name="group_connectivity">Connectivity</string>
     <string name="slot_wifi">Wi-Fi</string>
     <string name="slot_mobile">Mobile network</string>
     <string name="slot_stacked_mobile">Two SIM cards (combined indicator)</string>
+    <string name="slot_call_strength">Call signal strength</string>
+    <string name="slot_no_calling">Calls unavailable</string>
     <string name="slot_airplane">Airplane mode</string>
     <string name="slot_bluetooth">Bluetooth</string>
     <string name="slot_hotspot">Hotspot</string>
@@ -33,6 +51,7 @@
 
     <string name="group_system">System</string>
     <string name="slot_battery">Battery</string>
+    <string name="slot_clock">Clock</string>
     <string name="slot_rotate">Auto-rotate</string>
     <string name="slot_location">Location</string>
     <string name="slot_camera">Camera</string>
@@ -47,7 +66,7 @@
 
     <string name="group_other">Other</string>
     <string name="slot_active_stylus">Stylus</string>
-    <string name="slot_active_stylus__external">Stylus (external display)</string>
+    <string name="slot_active_stylus__external">Stylus (icon set by an app)</string>
     <string name="slot_dual_space_profile">Dual Space profile</string>
     <string name="slot_vault_profile">Vault profile</string>
     <string name="slot_secure">Security</string>

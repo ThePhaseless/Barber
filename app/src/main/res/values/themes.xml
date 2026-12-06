@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Window theme shown until Compose draws; the app's look comes from MaterialExpressiveTheme. -->
-    <style name="Theme.StatusBarIcons" parent="android:Theme.DeviceDefault.DayNight">
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-    </style>
+    <style name="Theme.Barber" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

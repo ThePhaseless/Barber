@@ -6,13 +6,13 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="@android:color/system_accent1_800"
+        android:fillColor="@color/launcher_foreground"
         android:pathData="M34,38h40a5,5 0,0 1,0 10h-40a5,5 0,0 1,0 -10z" />
     <path
-        android:fillColor="@android:color/system_accent1_800"
+        android:fillColor="@color/launcher_foreground"
         android:pathData="M38,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12zM54,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
     <path
         android:fillAlpha="0.35"
-        android:fillColor="@android:color/system_accent1_800"
+        android:fillColor="@color/launcher_foreground"
         android:pathData="M70,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
 </vector>

@@ -2,21 +2,29 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Granted once over adb: adb shell pm grant app.statusbaricons android.permission.WRITE_SECURE_SETTINGS -->
+    <!-- Granted once over adb: adb shell pm grant io.github.thephaseless.barber android.permission.WRITE_SECURE_SETTINGS -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+
+    <!-- Only the updater uses these: it asks GitHub for the latest release and installs its APK after the user confirms. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- The icons are read from SystemUI's resources, so the app has to be allowed to see that package. -->
     <queries>
         <package android:name="com.android.systemui" />
     </queries>
 
+    <!-- Nothing is backed up or moved to a new phone: the app keeps only the updater's two preferences, and the icon list lives in the system. -->
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
-        android:theme="@style/Theme.StatusBarIcons"
+        android:theme="@style/Theme.Barber"
         tools:targetApi="33">
         <activity
             android:name=".MainActivity"

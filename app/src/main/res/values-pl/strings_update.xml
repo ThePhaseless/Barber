@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_menu_check">Sprawdź aktualizacje</string>
+    <string name="update_menu_automatic">Sprawdzaj automatycznie</string>
+    <string name="update_available">Dostępny jest Barber %1$s</string>
+    <string name="update_available_body">Aktualizacja jest pobierana z GitHuba. Android poprosi o potwierdzenie instalacji.</string>
+    <string name="update_install">Aktualizuj</string>
+    <string name="update_later">Później</string>
+    <string name="update_ok">OK</string>
+    <string name="update_downloading">Pobieranie wersji %1$s</string>
+    <string name="update_installing">Potwierdź instalację w oknie, które pokazuje Android.</string>
+    <string name="update_cancel">Anuluj</string>
+    <string name="update_confirm">Otwórz potwierdzenie</string>
+    <string name="update_up_to_date">Barber jest aktualny.</string>
+    <string name="update_failed">Aktualizacja się nie powiodła</string>
+</resources>

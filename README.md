@@ -1,57 +1,119 @@
-# Barber: status bar icons
+<p align="center">
+  <img src="docs/logo.svg" width="128" alt="Barber logo">
+</p>
+
+<h1 align="center">Barber</h1>
+
+<p align="center">
+  <a href="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml"><img src="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ThePhaseless/barber/releases/latest"><img src="https://img.shields.io/github/v/release/ThePhaseless/barber" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ThePhaseless/barber" alt="Licence"></a>
+</p>
 
 Polska wersja: [README.pl.md](README.pl.md)
 
-An Android app with one screen: switches decide which icons the status bar shows. Each row has the icon it controls, read from the phone's own System UI, and a preview above the list shows the icons that are switched on. The app stores the list of hidden icons in `Settings.Secure` under the key `icon_blacklist`, the same one System UI Tuner uses. It was made for a Motorola signature 27 phone on Android 17, without root.
+Barber is an Android app with a switch for every status bar icon. It needs no root, only one permission that you grant once over ADB. The list of hidden icons is stored in `Settings.Secure` under the key `icon_blacklist`, the one System UI Tuner uses.
 
-## Language
+## Screenshots
 
-The app is in English and Polish and follows the system language. On Android 13 and later you can also pick its language in the system settings, under System, Languages, App languages.
+<!-- screenshots:start -->
+<p align="center">
+  <img src="docs/screenshots/list.png" width="270" alt="The list of status bar icons with their switches">
+  <img src="docs/screenshots/permission.png" width="270" alt="The dialog with the steps that grant the permission">
+</p>
+<!-- screenshots:end -->
 
-## Icons
+## Install
 
-The icons come from the System UI package while the app runs, looked up by drawable name. The names are those of the phone the app was made for. On another phone a row whose drawable is missing has no icon, and its switch still works.
+Download `barber-<version>.apk` from the latest release and install it. Barber runs on Android 8.0 or later.
 
-## Building
+https://github.com/ThePhaseless/barber/releases/latest
 
-You need JDK 21 and an Android SDK with accepted licences. The Android plugin downloads the `android-37.1` platform by itself during the first build.
+Android lets an app change the status bar icons only with the `WRITE_SECURE_SETTINGS` permission, which is granted over ADB. You do this once, and the app shows the same steps when it starts without the permission:
 
-```sh
-ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:assembleDebug
-```
+1. On the phone, open Settings, then About phone, and tap Build number seven times. This unlocks Developer options.
+2. In Developer options, turn on USB debugging.
+3. Connect the phone to a computer that has ADB (Android SDK Platform Tools) and accept the prompt on the phone.
+4. Run this command on the computer:
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`
+   ```sh
+   adb shell pm grant io.github.thephaseless.barber android.permission.WRITE_SECURE_SETTINGS
+   ```
 
-## Installing
+5. Barber notices the permission by itself and the switches turn on.
 
-```sh
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell pm grant app.statusbaricons android.permission.WRITE_SECURE_SETTINGS
-```
+On Xiaomi, Redmi and POCO phones, also turn on "USB debugging (Security settings)". On OPPO, OnePlus and realme phones, also turn on "Disable permission monitoring".
 
-The permission is granted once. Without it the app shows the list, but the switches are disabled.
+Without a computer, an ADB shell on the phone itself, such as LADB or aShell with Shizuku, can run the part of the command after `adb shell`.
+
+## Compatibility
+
+Barber reads the list of icons from the phone itself, so every phone gets its own rows. An icon the app has no name for is listed under "Other" with its system name.
+
+Whether a switch does anything depends on the phone's System UI, and Barber cannot check that. A switch that changes nothing means that System UI on your phone ignores the setting for that icon. What is known so far:
+
+- Motorola signature 27 with Android 17 is the phone Barber was tested on. Seven icons were confirmed to hide there.
+- Pixel and other phones close to AOSP, Android 8 to 16, should work, because AOSP's System UI reads `icon_blacklist` ([StatusBarIconController](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/packages/SystemUI/src/com/android/systemui/statusbar/phone/ui/StatusBarIconController.java)). This comes from reading the source and has not been run on such a phone.
+- Samsung One UI is doubtful. One user in a [Samsung Community thread](https://eu.community.samsung.com/t5/discussion/one-ui-7-bluetooth-and-alarm-icon-not-showing-in-status-bar-top/td-p/11605045) reports that removing entries from `icon_blacklist` did not bring the Bluetooth and alarm icons back on One UI 7, so One UI may decide some icons by itself.
+- Xiaomi MIUI 13 has mixed reports: in a [Stack Overflow question](https://stackoverflow.com/questions/73070081/hide-icons-status-bar-miui-13) one icon name worked and others did nothing. Nothing is known about HyperOS.
+
+The Clock row is listed on every phone except Motorola builds that carry Motorola's own clock, which ignores the setting.
+
+On Pixel and other systems based on AOSP 14 or later, the system itself hides the vibrate, alarm and call strength icons while the status bar is collapsed, whatever the switches say.
+
+If you try Barber on another phone, please report what worked and what did not with the issue form:
+
+https://github.com/ThePhaseless/barber/issues/new/choose
+
+## Updates
+
+When it starts, Barber sends one HTTPS request to `api.github.com` to ask for the latest release, at most once a day, and once more after an installation that was not confirmed. A newer release shows as a card at the top of the list. "Update" downloads the APK from GitHub and compares its SHA-256 with the one GitHub publishes for the file. Android then checks that the APK is signed with the same key as the installed app and asks you to confirm the installation.
+
+If Android's confirmation window does not show, or you left it, the card has two buttons: "Open confirmation" shows the window again and "Cancel" drops the update.
+
+"Check automatically" in the menu turns the daily check off. "Check for updates" in the same menu asks at once.
+
+## Privacy
+
+Barber has no analytics and no accounts. The update check and the download of an update are its only network use. GitHub sees what it sees in any request from an Android app: your IP address and Android's default user agent, which names the Android version and the phone model. Nothing is backed up or moved to a new phone.
 
 ## Undoing the changes
 
-Uninstalling the app leaves the setting in the system. The "Restore defaults" button in the app brings the default icons back, and so does this command:
+"Restore defaults" in the app brings the default icons back, and so does this command:
 
 ```sh
 adb shell settings delete secure icon_blacklist
 ```
 
-## Tests
+Uninstalling Barber leaves the setting in the system, so restore the defaults first if you want the icons back.
 
-The logic tests run on the computer:
+## Language
+
+The app is in English and Polish and follows the system language. On Android 13 and later you can also pick its language in the system settings, under System, Languages, App languages.
+
+## Building and tests
+
+You need JDK 21 and an Android SDK with accepted licences and `ANDROID_HOME` pointing at it. `mise install` installs the JDK and the linters pinned in `mise.toml`; the SDK is not part of it. The Android plugin downloads the `android-37.1` platform by itself during the first build.
 
 ```sh
-ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest    # logic tests, on the computer
+./gradlew :app:lintDebug            # Android lint, warnings are errors
+ktlint                              # Kotlin style
 ```
 
-Two tests run on the phone. `SecureSettingAccessTest` checks that the app can read and write the setting, and puts the previous value back afterwards. `SystemUiIconsTest` checks that the icon of every row loads from System UI. It needs no permission and passes only on the phone the app was made for.
+Four tests run on a phone. `SecureSettingAccessTest` needs the permission; it checks that the app can read and write the setting and puts the previous value back afterwards. `SystemUiIconsTest` checks that the phone's icon list can be read and that every row gets an icon.
 
 ```sh
-ANDROID_HOME=$HOME/.local/share/mise/installs/android-sdk/latest ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w app.statusbaricons.test/androidx.test.runner.AndroidJUnitRunner
+adb shell pm grant io.github.thephaseless.barber android.permission.WRITE_SECURE_SETTINGS
+adb shell am instrument -w io.github.thephaseless.barber.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+`./gradlew :app:assembleRelease` builds the minified release APK. It is signed only when these four variables are set: `BARBER_KEYSTORE_FILE`, `BARBER_KEYSTORE_PASSWORD`, `BARBER_KEY_ALIAS` and `BARBER_KEY_PASSWORD`. Without them the APK is unsigned. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes and the release checklist.
+
+## Licence
+
+Barber is released under the Apache License 2.0, see [LICENSE](LICENSE). The bundled icons and the libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
