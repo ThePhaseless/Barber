@@ -13,9 +13,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -23,9 +20,6 @@ import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
-
-    // Set at every start, so the instructions come up each time the app is opened without the permission.
-    private var showInstructions by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,9 +48,9 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                IconsScreen(model, onShowInstructions = { showInstructions = true })
-                if (showInstructions && !model.canWrite) {
-                    PermissionDialog(onDismiss = { showInstructions = false })
+                IconsScreen(model, onShowInstructions = { model.showInstructions = true })
+                if (model.showInstructions && !model.canWrite) {
+                    PermissionDialog(onDismiss = { model.showInstructions = false })
                 }
             }
         }
@@ -65,8 +59,14 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         model.refresh()
-        showInstructions = true
         model.updater.checkIfDue()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The instructions come up again at every return to the app without the permission, but not after a
+        // rotation: the new activity's onStart cannot tell the two apart, this one's onStop can.
+        if (!isChangingConfigurations) model.showInstructions = true
     }
 
     override fun onResume() {

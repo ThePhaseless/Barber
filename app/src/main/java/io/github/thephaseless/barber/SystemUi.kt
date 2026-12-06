@@ -61,21 +61,24 @@ internal fun loadSlotIcons(
     ids: List<String>,
     size: Int,
 ): Map<String, ImageBitmap> =
-    ids.associateWith { id ->
+    ids.mapNotNull { id ->
         val known = KNOWN_BY_ID[id]
         val fromSystem = systemUi?.let {
             listOfNotNull(known?.systemIcon, "stat_sys_$id").firstNotNullOfOrNull { name ->
                 render(systemUi, systemUi.resources.getIdentifier(name, "drawable", SYSTEM_UI), size)
             }
         }
-        fromSystem ?: render(context, known?.icon ?: R.drawable.ic_symbol_circle, size)!!
-    }
+        // A bundled drawable that does not load leaves the row without an icon; it must not end the app.
+        (fromSystem ?: render(context, known?.icon ?: R.drawable.ic_symbol_circle, size))?.let { id to it }
+    }.toMap()
 
 /** The drawable as a bitmap, or null when it is missing, does not load or draws nothing. */
 private fun render(context: Context, id: Int, size: Int): ImageBitmap? {
     if (id == 0) return null
     return try {
         val drawable = context.getDrawable(id)!!
+        // A drawable without a size of its own (a colour) has nothing to scale.
+        if (drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) return null
         val scale = size.toFloat() / max(drawable.intrinsicWidth, drawable.intrinsicHeight)
         val width = (drawable.intrinsicWidth * scale).roundToInt().coerceAtLeast(1)
         val height = (drawable.intrinsicHeight * scale).roundToInt().coerceAtLeast(1)

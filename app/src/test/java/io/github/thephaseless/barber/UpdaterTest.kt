@@ -1,8 +1,17 @@
 package io.github.thephaseless.barber
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.OutputStream
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.security.MessageDigest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -98,5 +107,79 @@ class UpdaterTest {
         assertTrue(checkIsDue(now = day, last = 0))
         assertFalse(checkIsDue(now = day - 1, last = 0))
         assertTrue(checkIsDue(now = 5, last = 10))
+    }
+
+    @Test
+    fun onlyACheckFromTheMenuShowsThatItIsRunning() {
+        val release = Release("1.1.0", apkUrl, 2_000_000, sha)
+        val downloading = UpdateState.Downloading(release, 0.5f)
+        assertEquals(UpdateState.Checking, whileChecking(UpdateState.Idle, silent = false))
+        assertEquals(UpdateState.Checking, whileChecking(UpdateState.Failed(UpdateFailure.NETWORK), silent = false))
+        assertEquals(UpdateState.Idle, whileChecking(UpdateState.Idle, silent = true))
+        assertEquals(downloading, whileChecking(downloading, silent = false))
+        // The answer replaces the card that said the check was running.
+        assertEquals(UpdateState.UpToDate, afterCheck(UpdateState.Checking, UpdateState.UpToDate))
+        assertFalse(UpdateState.Checking.busy)
+    }
+
+    @Test
+    fun aFailureIsNamedByItsKindNotByTheExceptionText() {
+        assertEquals(UpdateFailure.CHECKSUM, failureOf(UpdateException(UpdateFailure.CHECKSUM, "x")))
+        assertEquals(UpdateFailure.NETWORK, failureOf(UnknownHostException("api.github.com")))
+        assertEquals(UpdateFailure.NETWORK, failureOf(SocketTimeoutException()))
+        assertEquals(UpdateFailure.INSTALL, failureOf(SecurityException("no")))
+    }
+
+    private val payload = ByteArray(200_000) { it.toByte() }
+    private val payloadSha = MessageDigest.getInstance("SHA-256").digest(payload).joinToString("") { "%02x".format(it) }
+
+    private fun copy(size: Long = payload.size.toLong(), hash: String = payloadSha, out: ByteArrayOutputStream) =
+        copyVerified(ByteArrayInputStream(payload), out, size, hash) {}
+
+    @Test
+    fun aDownloadThatMatchesIsCopiedWholeAndReportsItsProgress() {
+        val out = ByteArrayOutputStream()
+        val progress = mutableListOf<Float>()
+        copyVerified(ByteArrayInputStream(payload), out, payload.size.toLong(), payloadSha) { progress += it }
+        assertArrayEquals(payload, out.toByteArray())
+        assertEquals(1f, progress.last())
+        assertEquals(progress.sorted(), progress)
+    }
+
+    @Test
+    fun aDownloadWithAnotherHashIsRefused() {
+        val e = assertThrows(UpdateException::class.java) { copy(hash = sha, out = ByteArrayOutputStream()) }
+        assertEquals(UpdateFailure.CHECKSUM, e.failure)
+    }
+
+    @Test
+    fun aDownloadLargerThanAnnouncedStopsBeforeTheExtraBytesAreWritten() {
+        val out = ByteArrayOutputStream()
+        val e = assertThrows(UpdateException::class.java) { copy(size = 100_000, out = out) }
+        assertEquals(UpdateFailure.TOO_LARGE, e.failure)
+        assertTrue(out.size() <= 100_000)
+    }
+
+    @Test
+    fun aDownloadThatEndsEarlyIsRefused() {
+        val e = assertThrows(UpdateException::class.java) { copy(size = 200_001, out = ByteArrayOutputStream()) }
+        assertEquals(UpdateFailure.NETWORK, e.failure)
+    }
+
+    @Test
+    fun aDownloadThePhoneCannotStoreIsNotBlamedOnTheNetwork() {
+        val full = object : OutputStream() {
+            override fun write(b: Int) = throw IOException("No space left on device")
+        }
+        val e = assertThrows(UpdateException::class.java) {
+            copyVerified(ByteArrayInputStream(payload), full, payload.size.toLong(), payloadSha) {}
+        }
+        assertEquals(UpdateFailure.INSTALL, e.failure)
+    }
+
+    @Test
+    fun anAnswerOverTheLimitIsNotRead() {
+        assertEquals("abc", readCapped(ByteArrayInputStream("abc".toByteArray()), limit = 3))
+        assertThrows(IOException::class.java) { readCapped(ByteArrayInputStream("abcd".toByteArray()), limit = 3) }
     }
 }

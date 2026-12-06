@@ -3,6 +3,7 @@ package io.github.thephaseless.barber
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -32,10 +34,21 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     // Every entry the setting has held since the start, so a row does not vanish when it is switched on.
     private var seen = emptySet<String>()
 
+    private var iconJob: Job? = null
+
     var canWrite by mutableStateOf(false)
         private set
+
+    /** The rows that are switched off. */
     var hidden by mutableStateOf(emptySet<String>())
         private set
+
+    /** Whether the setting holds a value, so there is something for [reset] to clear. */
+    var customized by mutableStateOf(false)
+        private set
+
+    // Here, not in the activity, so a closed dialog stays closed when the screen rotates.
+    var showInstructions by mutableStateOf(true)
 
     /** The slots to list, in status bar order. */
     var slots by mutableStateOf(emptyList<String>())
@@ -55,13 +68,17 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             canWrite = false
             null
         }
-        hidden = hiddenSlots(raw, defaultHidden)
-        seen = seen + hidden
-        val ids = deviceSlots(slotArray, probed::contains, seen)
+        customized = raw != null
+        val entries = hiddenSlots(raw, defaultHidden)
+        hidden = hiddenRows(entries)
+        seen = seen + entries
+        val ids = deviceSlots(slotArray, probed::contains, seen, Build.VERSION.SDK_INT)
         if (ids != slots) {
             slots = ids
             val size = (24 * app.resources.displayMetrics.density).roundToInt()
-            viewModelScope.launch {
+            // A load for a list that is out of date must not finish after the new one and replace its icons.
+            iconJob?.cancel()
+            iconJob = viewModelScope.launch {
                 icons = withContext(Dispatchers.Default) { loadSlotIcons(app, systemUiContext(app), ids, size) }
             }
         }

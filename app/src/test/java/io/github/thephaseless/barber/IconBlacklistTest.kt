@@ -21,7 +21,7 @@ class IconBlacklistTest {
 
     @Test
     fun hidingKeepsUnknownEntriesAndTheirOrder() {
-        assertEquals("some_oem_slot,wifi,vpn", withSlot("some_oem_slot,wifi", "vpn", hidden = true))
+        assertEquals("some_oem_slot,wifi,vpn,vpn__external", withSlot("some_oem_slot,wifi", "vpn", hidden = true))
     }
 
     @Test
@@ -30,13 +30,14 @@ class IconBlacklistTest {
     }
 
     @Test
-    fun hidingAnAlreadyHiddenSlotChangesNothing() {
-        assertEquals("wifi,vpn", withSlot("wifi,vpn", "wifi", hidden = true))
+    fun hidingAnAlreadyHiddenSlotOnlyAddsItsExternalName() {
+        assertEquals("wifi,vpn,wifi__external", withSlot("wifi,vpn", "wifi", hidden = true))
+        assertEquals("wifi,wifi__external", withSlot("wifi,wifi__external", "wifi", hidden = true))
     }
 
     @Test
     fun firstWriteKeepsTheSystemDefaultsHidden() {
-        assertEquals("rotate,headset,wifi", withSlot(null, "wifi", hidden = true))
+        assertEquals("rotate,headset,wifi,wifi__external", withSlot(null, "wifi", hidden = true))
     }
 
     @Test
@@ -52,6 +53,23 @@ class IconBlacklistTest {
     @Test
     fun unsetSettingHidesWhatTheDeviceHidesByDefault() {
         assertEquals(setOf("rotate"), hiddenSlots(null, defaultHidden = setOf("rotate")))
-        assertEquals("rotate,wifi", withSlot(null, "wifi", hidden = true, defaultHidden = setOf("rotate")))
+        assertEquals(
+            "rotate,wifi,wifi__external",
+            withSlot(null, "wifi", hidden = true, defaultHidden = setOf("rotate")),
+        )
+    }
+
+    // Android 14 and later name an icon another process sets (Telecom, the keyboard service) "<slot>__external".
+    @Test
+    fun aRowIsHiddenByItsOwnNameOrItsExternalOne() {
+        assertEquals(setOf("ime", "speakerphone", "wifi"), hiddenRows(setOf("ime", "speakerphone__external", "wifi")))
+        assertEquals("ime", rowOf("ime__external"))
+        assertEquals("ime", rowOf("ime"))
+    }
+
+    @Test
+    fun showingARowRemovesBothNames() {
+        assertEquals("vpn", withSlot("ime,vpn,ime__external", "ime", hidden = false))
+        assertEquals("vpn", withSlot("vpn,ime__external", "ime", hidden = false))
     }
 }

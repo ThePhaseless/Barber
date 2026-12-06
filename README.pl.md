@@ -29,18 +29,18 @@ Pobierz `barber-<wersja>.apk` z najnowszego wydania i zainstaluj. Barber działa
 
 https://github.com/ThePhaseless/barber/releases/latest
 
-Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem `WRITE_SECURE_SETTINGS`, które nadaje się przez ADB. Robisz to raz, a aplikacja pokazuje te same kroki, gdy startuje bez uprawnienia:
+Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem `WRITE_SECURE_SETTINGS`, które można nadać tylko przez ADB. Wystarczy zrobić to raz, a aplikacja pokazuje te same kroki, gdy startuje bez uprawnienia:
 
 1. W telefonie otwórz Ustawienia, potem Informacje o telefonie, i dotknij siedem razy pozycji Numer kompilacji. To odblokuje Opcje programisty.
 2. W Opcjach programisty włącz Debugowanie USB.
-3. Podłącz telefon do komputera, na którym jest ADB (Android SDK Platform Tools), i zaakceptuj pytanie na telefonie.
+3. Podłącz telefon do komputera, na którym jest ADB (Android SDK Platform Tools), i zezwól na debugowanie w oknie, które pojawi się na telefonie.
 4. Uruchom na komputerze to polecenie:
 
    ```sh
    adb shell pm grant io.github.thephaseless.barber android.permission.WRITE_SECURE_SETTINGS
    ```
 
-5. Barber sam zauważy uprawnienie i przełączniki się włączą.
+Barber sam zauważy uprawnienie i przełączniki się włączą.
 
 W telefonach Xiaomi, Redmi i POCO włącz też „Debugowanie USB (ustawienia zabezpieczeń)”. W telefonach OPPO, OnePlus i realme włącz też „Wyłącz monitorowanie uprawnień”.
 
@@ -57,9 +57,13 @@ To, czy przełącznik coś zmienia, zależy od interfejsu systemu (System UI) w 
 - Samsung One UI stoi pod znakiem zapytania. Jeden użytkownik w [wątku na Samsung Community](https://eu.community.samsung.com/t5/discussion/one-ui-7-bluetooth-and-alarm-icon-not-showing-in-status-bar-top/td-p/11605045) pisze, że na One UI 7 usunięcie wpisów z `icon_blacklist` nie przywróciło ikon Bluetootha i budzika, więc One UI może o części ikon decydować samo.
 - Xiaomi MIUI 13 ma mieszane opinie: w [pytaniu na Stack Overflow](https://stackoverflow.com/questions/73070081/hide-icons-status-bar-miui-13) jedna nazwa ikony zadziałała, a inne nie zrobiły nic. O HyperOS nic nie wiadomo.
 
-Wiersz „Zegar” jest na liście w każdym telefonie poza tymi wersjami systemu Motoroli, które mają własny zegar Motoroli, bo ten pomija ustawienie.
+Niektóre wiersze zależą od wersji Androida:
 
-W Pixelach i innych systemach opartych na AOSP 14 lub nowszym system sam ukrywa ikony wibracji, budzika i siły sygnału połączeń, gdy pasek stanu jest zwinięty, bez względu na przełączniki.
+- Zegar. Zegar z AOSP respektuje ustawienie na Androidzie od 8 do 15 i w pierwszym wydaniu Androida 16. Od Androida 16 QPR1 i na Androidzie 17 je pomija. Aplikacja nie potrafi odróżnić tych dwóch wydań Androida 16, więc Barber pokazuje wiersz „Zegar” tylko na Androidzie 15 i starszych. Wersje systemu Motoroli z własnym zegarem Motoroli też pomijają ustawienie i nie mają tego wiersza. Jeśli ustawienie zawiera już wpis `clock`, na przykład dodany przez ADB, wiersz jest na liście w każdym telefonie, żeby dało się ten wpis usunąć.
+- Tryb głośnomówiący, Klawiatura i Wyciszenie rozmowy. Od Androida 14 System UI zapisuje ikony ustawiane przez inne usługi systemu pod drugą nazwą, z końcówką `__external`, na przykład `speakerphone__external`. Barber zapisuje i odczytuje obie nazwy wiersza, bo Android 14 i nowsze porównują listę ukrytych ikon z drugą nazwą, a Android 13 i starsze z pierwszą. Nazwa z końcówką `__external` nie ma osobnego wiersza. Wiersz „Wyciszenie rozmowy” jest na liście tylko tam, gdzie telefon deklaruje tę ikonę albo ustawienie już ją zawiera.
+- Wibracje, budzik i siła sygnału połączeń. W Pixelach i innych systemach opartych na AOSP 13 lub nowszym system sam ukrywa te ikony, gdy pasek stanu jest zwinięty, bez względu na przełączniki.
+
+W niektórych telefonach ustawienie wraca do domyślnego po ponownym uruchomieniu, a przełączniki znów pokazują wtedy stan domyślny. Ustawienie nie działa też w profilu służbowym ani u innego użytkownika telefonu.
 
 Jeśli sprawdzisz Barbera na innym telefonie, zgłoś w formularzu, co zadziałało, a co nie:
 
@@ -79,7 +83,7 @@ Barber nie ma analityki ani kont. Z sieci korzysta tylko przy sprawdzaniu i pobi
 
 ## Cofanie zmian
 
-Do ikon domyślnych wraca przycisk „Przywróć domyślne” w aplikacji albo to polecenie:
+Do ikon domyślnych wraca pozycja „Przywróć domyślne” w menu aplikacji, po potwierdzeniu, albo to polecenie:
 
 ```sh
 adb shell settings delete secure icon_blacklist
@@ -112,7 +116,7 @@ adb shell pm grant io.github.thephaseless.barber android.permission.WRITE_SECURE
 adb shell am instrument -w io.github.thephaseless.barber.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-`./gradlew :app:assembleRelease` buduje zminifikowany APK wydania. Jest podpisany tylko wtedy, gdy ustawione są cztery zmienne: `BARBER_KEYSTORE_FILE`, `BARBER_KEYSTORE_PASSWORD`, `BARBER_KEY_ALIAS` i `BARBER_KEY_PASSWORD`. Bez nich APK zostaje niepodpisany. Zasady zmian i lista kroków wydania są w [CONTRIBUTING.md](CONTRIBUTING.md) (po angielsku).
+`./gradlew :app:assembleRelease` buduje zminifikowany APK wydania. Jest podpisany tylko wtedy, gdy ustawione są cztery zmienne: `BARBER_KEYSTORE_FILE`, `BARBER_KEYSTORE_PASSWORD`, `BARBER_KEY_ALIAS` i `BARBER_KEY_PASSWORD`. Bez nich APK zostaje niepodpisany (`app-release-unsigned.apk`); workflow wydania buduje go właśnie tak i podpisuje potem narzędziem `apksigner`. Zasady zmian i lista kroków wydania są w [CONTRIBUTING.md](CONTRIBUTING.md) (po angielsku).
 
 ## Licencja
 

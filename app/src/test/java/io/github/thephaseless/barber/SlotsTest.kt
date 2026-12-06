@@ -16,9 +16,9 @@ class SlotsTest {
         "sensors_off",
     )
 
-    // The 44 slots that phone's status bar reports (dumpsys of SystemUIService), in its order.
+    // The rows for the 44 slots that phone's status bar reports (dumpsys of SystemUIService), in its order. They are
+    // 43: "active_stylus__external" shares the row of "active_stylus", which the array declares.
     private val motorolaSlots = listOf(
-        "active_stylus__external",
         "screen_record",
         "dual_space_profile",
         "vault_profile",
@@ -29,43 +29,80 @@ class SlotsTest {
 
     @Test
     fun aDeviceWithEveryProbedResourceListsItsArrayAndTheProbedSlots() {
-        assertEquals(motorolaSlots, deviceSlots(motorolaArray, { true }, emptySet()))
+        assertEquals(motorolaSlots, deviceSlots(motorolaArray, { true }, emptySet(), sdk = 37))
     }
 
     @Test
     fun aProbedSlotIsLeftOutWhenItsResourceIsMissing() {
-        val slots = deviceSlots(motorolaArray, { it == "android:string/status_bar_screen_record" }, emptySet())
+        val slots =
+            deviceSlots(motorolaArray, { it == "android:string/status_bar_screen_record" }, emptySet(), sdk = 35)
         assertEquals(listOf("clock", "screen_record") + motorolaArray, slots)
     }
 
     @Test
     fun aProbedSlotTheArrayDeclaresIsListedOnce() {
-        val slots = deviceSlots(listOf("wifi", "screen_record"), { true }, emptySet())
+        val slots = deviceSlots(listOf("wifi", "screen_record"), { true }, emptySet(), sdk = 35)
         assertEquals(1, slots.count { it == "screen_record" })
         assertEquals("screen_record", slots.last())
     }
 
     @Test
     fun anUnreadableOrEmptyArrayFallsBackToAosp() {
-        assertEquals(listOf("clock") + AOSP_SLOTS, deviceSlots(null, { false }, emptySet()))
-        assertEquals(listOf("clock") + AOSP_SLOTS, deviceSlots(listOf("", " "), { false }, emptySet()))
+        assertEquals(listOf("clock") + AOSP_SLOTS, deviceSlots(null, { false }, emptySet(), sdk = 35))
+        assertEquals(listOf("clock") + AOSP_SLOTS, deviceSlots(listOf("", " "), { false }, emptySet(), sdk = 35))
     }
 
     @Test
     fun theClockIsListedFirstExceptWhereSystemUiIgnoresIt() {
-        val withoutProbe = deviceSlots(motorolaArray, { it != CLOCK_IGNORED_PROBE }, emptySet())
+        val withoutProbe = deviceSlots(motorolaArray, { it != CLOCK_IGNORED_PROBE }, emptySet(), sdk = 35)
         assertEquals(listOf("clock") + motorolaSlots, withoutProbe)
         // The Motorola: no clock row, unless the setting already hides the clock and the row is needed to undo that.
-        assertEquals(motorolaSlots, deviceSlots(motorolaArray, { true }, emptySet()))
-        assertEquals(motorolaSlots + "clock", deviceSlots(motorolaArray, { true }, setOf("clock")))
-        assertEquals(listOf("clock", "wifi"), deviceSlots(listOf("clock", "wifi"), { false }, emptySet()))
+        assertEquals(motorolaSlots, deviceSlots(motorolaArray, { true }, emptySet(), sdk = 35))
+        assertEquals(motorolaSlots + "clock", deviceSlots(motorolaArray, { true }, setOf("clock"), sdk = 35))
+        assertEquals(listOf("clock", "wifi"), deviceSlots(listOf("clock", "wifi"), { false }, emptySet(), sdk = 35))
+    }
+
+    @Test
+    fun theClockIsLeftOutFromAndroid16WhereItMayIgnoreTheSetting() {
+        assertEquals(listOf("clock", "wifi"), deviceSlots(listOf("wifi"), { false }, emptySet(), sdk = 35))
+        assertEquals(listOf("wifi"), deviceSlots(listOf("wifi"), { false }, emptySet(), sdk = 36))
+        // Still listed when the setting holds it, so it can be removed again.
+        assertEquals(listOf("wifi", "clock"), deviceSlots(listOf("wifi"), { false }, setOf("clock"), sdk = 36))
+    }
+
+    @Test
+    fun externalNamesShareTheRowOfTheirSlot() {
+        val hidden = setOf("ime__external", "some_oem_slot__external", "wifi")
+        assertEquals(
+            listOf("wifi", "ime", "some_oem_slot"),
+            deviceSlots(listOf("wifi", "ime__external", "ime"), { false }, hidden, sdk = 36),
+        )
+        // The stylus probe adds no second row to a device whose array has the slot.
+        assertEquals(1, deviceSlots(motorolaArray, { true }, emptySet(), sdk = 37).count { it == "active_stylus" })
+        assertEquals("active_stylus", deviceSlots(listOf("wifi"), { true }, emptySet(), sdk = 37).first())
+    }
+
+    @Test
+    fun android8ListsTheThreeSlotsItsArrayLeavesOut() {
+        assertEquals(
+            listOf("clock", "wifi", "mobile", "airplane", "ethernet"),
+            deviceSlots(listOf("wifi"), { false }, emptySet(), sdk = 26),
+        )
+        assertEquals(listOf("clock", "wifi"), deviceSlots(listOf("wifi"), { false }, emptySet(), sdk = 27))
+    }
+
+    @Test
+    fun callMuteIsListedOnlyWhereTheDeviceOrTheSettingNamesIt() {
+        assertTrue("telecom_mute" !in deviceSlots(null, { true }, emptySet(), sdk = 37))
+        assertEquals(listOf("wifi", "telecom_mute"), deviceSlots(listOf("wifi"), { false }, setOf("telecom_mute"), 37))
+        assertEquals(SlotGroup.SOUND, KNOWN_BY_ID.getValue("telecom_mute").group)
     }
 
     @Test
     fun hiddenEntriesTheDeviceDoesNotDeclareAreListedLast() {
         assertEquals(
             listOf("clock", "wifi", "vpn", "some_oem_slot"),
-            deviceSlots(listOf("wifi", "vpn"), { false }, setOf("vpn", "some_oem_slot")),
+            deviceSlots(listOf("wifi", "vpn"), { false }, setOf("vpn", "some_oem_slot"), sdk = 35),
         )
     }
 

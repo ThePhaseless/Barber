@@ -15,9 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -35,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,12 +48,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -73,21 +79,38 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
     // A card added or changed while the first row is not on screen would not be seen, so the list goes back to its top.
     LaunchedEffect(updateKind) {
         if (updateKind != scrolledFor) {
+            // Only the automatic check goes from no card straight to an offer (one from the menu shows "checking"
+            // first), and news nobody asked for must not move a list the user has scrolled.
+            val unasked = scrolledFor == UpdateState.Idle::class && updateKind == UpdateState.Available::class
+            // At its top the list still has to move: a card added above the first row lands off screen. Index 1
+            // is that old first row when this runs after the card went in.
+            val atTop = listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset == 0
             scrolledFor = updateKind
             // Not scrollToItem: that one is cancelled while a finger drags the list.
-            if (updateShown) listState.requestScrollToItem(0)
+            if (updateShown && (!unasked || atTop)) listState.requestScrollToItem(0)
         }
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Medium) },
-                subtitle = { Text(stringResource(R.string.subtitle)) },
-                actions = {
-                    TextButton(onClick = model::reset, enabled = canWrite) { Text(stringResource(R.string.reset)) }
-                    if (model.updater.supported) UpdateMenu(model.updater)
+                // One line each: at a large font size a second line would not fit the collapsed bar.
+                title = {
+                    Text(
+                        stringResource(R.string.app_name),
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
+                subtitle = {
+                    Text(stringResource(R.string.subtitle), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
+                actions = { OverflowMenu(model) },
+                // The default tints the collapsed bar, which would set it apart from the preview pinned below it.
+                colors = TopAppBarDefaults.topAppBarColors(
+                    scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                ),
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -122,7 +145,9 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
                     item(key = group) {
                         Text(
                             stringResource(group.title),
-                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                            modifier = Modifier
+                                .padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+                                .semantics { heading() },
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.titleMediumEmphasized,
                         )
@@ -130,6 +155,7 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
                     // Prefixed: a slot's name comes from the device and could equal one of the other keys.
                     itemsIndexed(ids, key = { _, id -> "slot:$id" }) { index, id ->
                         val visible = id !in hidden
+                        val known = KNOWN_BY_ID[id]
                         SegmentedListItem(
                             onClick = { model.setVisible(id, !visible) },
                             shapes = ListItemDefaults.segmentedShapes(index, ids.size),
@@ -140,7 +166,10 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
                                 toggleableState = ToggleableState(visible)
                             },
                             enabled = canWrite,
-                            supportingContent = { Text(id) },
+                            // TalkBack reads the id only where it is the row's name: a slot the app has no label for.
+                            supportingContent = {
+                                Text(id, modifier = if (known == null) Modifier else Modifier.clearAndSetSemantics {})
+                            },
                             // The box is there before the icons have loaded, so the labels do not jump.
                             leadingContent = {
                                 Box(Modifier.size(24.dp)) {
@@ -151,7 +180,7 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
                             },
                             trailingContent = { Switch(checked = visible, onCheckedChange = null, enabled = canWrite) },
                         ) {
-                            Text(KNOWN_BY_ID[id]?.let { stringResource(it.label) } ?: readableName(id))
+                            Text(known?.let { stringResource(it.label) } ?: readableName(id))
                         }
                     }
                 }
@@ -168,20 +197,52 @@ internal fun IconsScreen(model: MainViewModel, onShowInstructions: () -> Unit) {
     }
 }
 
+/** The top bar's menu: "Restore defaults", which asks before it clears the setting, and the updater's entries. */
 @Composable
-private fun UpdateMenu(updater: Updater) {
+private fun OverflowMenu(model: MainViewModel) {
     var open by remember { mutableStateOf(false) }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
             Icon(painterResource(R.drawable.ic_symbol_more_vert), stringResource(R.string.menu_more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            UpdateMenuItems(updater, onDone = { open = false })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.reset)) },
+                onClick = {
+                    open = false
+                    confirmReset = true
+                },
+                // Nothing to restore while the setting is unset.
+                enabled = model.canWrite && model.customized,
+            )
+            if (model.updater.supported) UpdateMenuItems(model.updater, onDone = { open = false })
         }
+    }
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(stringResource(R.string.reset_confirm_title)) },
+            text = { Text(stringResource(R.string.reset_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmReset = false
+                        model.reset()
+                    },
+                ) { Text(stringResource(R.string.reset_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.reset_cancel)) }
+            },
+        )
     }
 }
 
-/** The icons of the slots that are switched on, in status bar order, wrapped onto as many lines as they need. */
+/**
+ * The icons of the slots that are switched on, in status bar order, wrapped onto as many lines as they need.
+ * Decoration for TalkBack: the rows below say which icons are on.
+ */
 @Composable
 private fun StatusBarPreview(
     slots: List<String>,
@@ -189,9 +250,8 @@ private fun StatusBarPreview(
     icons: Map<String, ImageBitmap>,
     modifier: Modifier = Modifier,
 ) {
-    val description = stringResource(R.string.preview_description)
     Surface(
-        modifier = modifier.fillMaxWidth().semantics { contentDescription = description },
+        modifier = modifier.fillMaxWidth().clearAndSetSemantics {},
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
@@ -220,7 +280,7 @@ private fun PermissionCard(onShowInstructions: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.permission_title), style = MaterialTheme.typography.titleMediumEmphasized)
             Text(stringResource(R.string.permission_body))
-            TextButton(onClick = onShowInstructions, modifier = Modifier.align(Alignment.End)) {
+            FilledTonalButton(onClick = onShowInstructions, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.permission_show))
             }
         }

@@ -46,7 +46,7 @@ internal fun PermissionDialog(onDismiss: () -> Unit) {
                 SelectionContainer {
                     Text(command, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
                 }
-                Text(stringResource(R.string.permission_step_5))
+                Text(stringResource(R.string.permission_closing))
                 Text(stringResource(R.string.permission_note_oem), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.permission_note_no_computer), style = MaterialTheme.typography.bodySmall)
             }

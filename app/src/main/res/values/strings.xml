@@ -3,20 +3,23 @@
     <string name="app_name">Barber</string>
     <string name="subtitle">Choose which icons are visible</string>
     <string name="reset">Restore defaults</string>
+    <string name="reset_confirm_title">Restore defaults?</string>
+    <string name="reset_confirm_body">Every switch returns to the phone\'s default and your current choice is lost.</string>
+    <string name="reset_confirm">Restore</string>
+    <string name="reset_cancel">Cancel</string>
     <string name="menu_more">More options</string>
-    <string name="preview_description">Preview of the icons that are switched on</string>
-    <string name="compatibility_note">Some manufacturers change System UI so that it ignores this setting for some icons or for all of them. A switch that changes nothing on your phone is one of those.</string>
+    <string name="compatibility_note">Some manufacturers change System UI so that it ignores this setting for some icons or for all of them. If a switch changes nothing on your phone, this is why. On some devices the setting resets after a restart. It also does not apply in a work profile or for another user of the phone.</string>
 
     <string name="permission_title">Permission missing</string>
-    <string name="permission_body">Barber can change the icons only after you grant it a permission from a computer. You do this once.</string>
+    <string name="permission_body">Barber can change the icons only after you grant it a permission with ADB. You only need to do this once.</string>
     <string name="permission_show">Show instructions</string>
     <string name="permission_dialog_title">Grant the permission</string>
-    <string name="permission_dialog_intro">Android lets an app change the status bar icons only with the WRITE_SECURE_SETTINGS permission, which is granted over ADB. You do this once.</string>
+    <string name="permission_dialog_intro">Android lets an app change the status bar icons only with the WRITE_SECURE_SETTINGS permission, which can only be granted over ADB. You only need to do this once.</string>
     <string name="permission_step_1">1. On the phone, open Settings, then About phone, and tap Build number seven times. This unlocks Developer options.</string>
     <string name="permission_step_2">2. In Developer options, turn on USB debugging.</string>
-    <string name="permission_step_3">3. Connect the phone to a computer that has ADB (Android SDK Platform Tools) and accept the prompt on the phone.</string>
+    <string name="permission_step_3">3. Connect the phone to a computer that has ADB (Android SDK Platform Tools) and allow debugging in the window that appears on the phone.</string>
     <string name="permission_step_4">4. Run this command on the computer:</string>
-    <string name="permission_step_5">5. Barber notices the permission by itself and this window closes.</string>
+    <string name="permission_closing">Barber notices the permission by itself and this window closes.</string>
     <string name="permission_note_oem">Xiaomi, Redmi and POCO: also turn on USB debugging (Security settings). OPPO, OnePlus and realme: also turn on Disable permission monitoring.</string>
     <string name="permission_note_no_computer">No computer? An ADB shell on the phone itself, such as LADB or aShell with Shizuku, can run the part of the command after “adb shell”.</string>
     <string name="permission_copy">Copy command</string>
@@ -48,6 +51,7 @@
     <string name="slot_alarm_clock">Alarm</string>
     <string name="slot_headset">Headphones</string>
     <string name="slot_speakerphone">Speakerphone</string>
+    <string name="slot_telecom_mute">Call mute</string>
 
     <string name="group_system">System</string>
     <string name="slot_battery">Battery</string>
@@ -66,7 +70,6 @@
 
     <string name="group_other">Other</string>
     <string name="slot_active_stylus">Stylus</string>
-    <string name="slot_active_stylus__external">Stylus (icon set by an app)</string>
     <string name="slot_dual_space_profile">Dual Space profile</string>
     <string name="slot_vault_profile">Vault profile</string>
     <string name="slot_secure">Security</string>

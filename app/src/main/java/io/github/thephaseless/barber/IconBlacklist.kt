@@ -11,6 +11,21 @@ val AOSP_DEFAULT_HIDDEN = setOf("rotate", "headset")
 fun hiddenSlots(raw: String?, defaultHidden: Set<String> = AOSP_DEFAULT_HIDDEN): Set<String> =
     raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: defaultHidden
 
-/** The value to write so [slot] is hidden or shown. Every other entry stays, in order, known to the app or not. */
-fun withSlot(raw: String?, slot: String, hidden: Boolean, defaultHidden: Set<String> = AOSP_DEFAULT_HIDDEN): String =
-    hiddenSlots(raw, defaultHidden).let { if (hidden) it + slot else it - slot }.joinToString(",")
+// From Android 14 System UI files an icon that another process sets (Telecom's "speakerphone", the keyboard
+// service's "ime") under "<slot>__external" and compares the hide list by the whole name, so a row stands for both.
+const val EXTERNAL_SUFFIX = "__external"
+
+/** The row an entry of the setting or of the device's list belongs to. */
+fun rowOf(entry: String): String = entry.removeSuffix(EXTERNAL_SUFFIX)
+
+/** The rows that [entries] of the setting switch off. */
+fun hiddenRows(entries: Set<String>): Set<String> = entries.map(::rowOf).toSet()
+
+/**
+ * The value to write so the row [slot] is hidden or shown, under both of its names (the external one changes
+ * nothing before Android 14). Every other entry stays, in order, known to the app or not.
+ */
+fun withSlot(raw: String?, slot: String, hidden: Boolean, defaultHidden: Set<String> = AOSP_DEFAULT_HIDDEN): String {
+    val names = setOf(slot, slot + EXTERNAL_SUFFIX)
+    return hiddenSlots(raw, defaultHidden).let { if (hidden) it + names else it - names }.joinToString(",")
+}

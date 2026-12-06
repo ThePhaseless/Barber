@@ -135,6 +135,14 @@ val KNOWN_SLOTS = listOf(
         R.drawable.ic_symbol_speaker_phone,
         "android:drawable/stat_sys_speakerphone",
     ),
+    // Telecom's icon for a muted call. No array declares it, so it is listed only where the setting holds it.
+    KnownSlot(
+        "telecom_mute",
+        SlotGroup.SOUND,
+        R.string.slot_telecom_mute,
+        R.drawable.ic_symbol_circle,
+        "android:drawable/stat_notify_call_mute",
+    ),
 
     KnownSlot(
         "battery",
@@ -218,13 +226,6 @@ val KNOWN_SLOTS = listOf(
         "stat_stylus_battery_high",
     ),
     KnownSlot(
-        "active_stylus__external",
-        SlotGroup.OTHER,
-        R.string.slot_active_stylus__external,
-        R.drawable.ic_symbol_stylus,
-        "stat_stylus_battery_high",
-    ),
-    KnownSlot(
         "dual_space_profile",
         SlotGroup.OTHER,
         R.string.slot_dual_space_profile,
@@ -299,7 +300,7 @@ val AOSP_SLOTS = listOf(
 // Slots System UI adds in code, so a device's config_statusBarIcons can miss them. Such a slot is listed when the
 // resource next to it exists on the device. The order is the one a Motorola status bar draws them in.
 val PROBED_SLOTS = listOf(
-    "active_stylus__external" to "android:string/status_bar_active_stylus",
+    "active_stylus" to "android:string/status_bar_active_stylus",
     "screen_record" to "android:string/status_bar_screen_record",
     "dual_space_profile" to "com.android.systemui:string/status_bar_dual_space_profile",
     "vault_profile" to "com.android.systemui:string/status_bar_vault_profile",
@@ -308,21 +309,28 @@ val PROBED_SLOTS = listOf(
     "satellite" to "android:string/status_bar_oem_satellite",
 )
 
-// No array declares the clock, yet AOSP's clock hides when the setting holds "clock" (Clock.java, Android 8 to
-// 16), so the row is listed. Motorola's own clock ignores the setting: the row is left out where System UI has
-// this resource. The resource only shows that Motorola's clock is on the device, which is all that is known.
+// No array declares the clock, yet AOSP's clock hides when the setting holds "clock" (Clock.java) on Android 8 to
+// 15 and on the first Android 16 release. From 16 QPR1 the new status bar reads only "clock_seconds", and an app
+// cannot tell the two 16 builds apart, so the row is listed up to API 35 only. Motorola's own clock ignores the
+// setting too: the row is left out where System UI has this resource, which shows only that their clock is there.
 const val CLOCK_IGNORED_PROBE = "com.android.systemui:color/zz_moto_modern_clock_color"
+const val CLOCK_LAST_SDK = 35
+
+// Android 8.0's config_statusBarIcons leaves these out although its System UI hides them like the others.
+val ANDROID_8_0_SLOTS = listOf("mobile", "airplane", "ethernet")
 
 /**
- * The slots to list, in the order the status bar draws them. [array] is the device's config_statusBarIcons, null
+ * The rows to list, in the order the status bar draws them. [array] is the device's config_statusBarIcons, null
  * when it cannot be read. [exists] says whether a resource is on the device. [hidden] are the entries of the
- * setting: one the device does not declare is listed too, so it can be switched back on.
+ * setting: one the device does not declare is listed too, so it can be switched back on. [sdk] is the device's
+ * API level. An "__external" name gets no row of its own (see [rowOf]).
  */
-fun deviceSlots(array: List<String>?, exists: (String) -> Boolean, hidden: Set<String>): List<String> {
-    val declared = array?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: AOSP_SLOTS
-    val clock = if (exists(CLOCK_IGNORED_PROBE)) emptyList() else listOf("clock")
+fun deviceSlots(array: List<String>?, exists: (String) -> Boolean, hidden: Set<String>, sdk: Int): List<String> {
+    val declared = (array?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: AOSP_SLOTS).map(::rowOf)
+    val clock = if (sdk <= CLOCK_LAST_SDK && !exists(CLOCK_IGNORED_PROBE)) listOf("clock") else emptyList()
     val probed = PROBED_SLOTS.filter { (id, resource) -> id !in declared && exists(resource) }.map { it.first }
-    return (clock + probed + declared + hidden).distinct()
+    val android8 = if (sdk == 26) ANDROID_8_0_SLOTS else emptyList()
+    return (clock + probed + declared + android8 + hidden.map(::rowOf)).distinct()
 }
 
 /** The rows of each section: the slots the app knows in the order of [KNOWN_SLOTS], the others under "Other". */

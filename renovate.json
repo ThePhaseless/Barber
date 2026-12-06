@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Extends ThePhaseless/renovate-config, which groups minor, patch and digest updates and merges them once CI passes. The rules below add what this Android project needs.",
+  "description": "Extends ThePhaseless/renovate-config, which groups minor, patch and digest updates and merges them once CI passes. That stays for the libraries (Compose BOM, androidx): their code ships in the APK and their lint checks run in the build, which holds no secret and cannot write to the repository. The rules below take out what decides how CI and the release build run.",
   "extends": ["local>ThePhaseless/renovate-config"],
   "packageRules": [
     {
@@ -11,15 +11,29 @@
       "automerge": false
     },
     {
-      "description": "The Android Gradle plugin, the Kotlin Compose compiler plugin and the Compose BOM have to fit each other, so they move in one PR. Minor and patch updates still merge by themselves when CI passes; a major one waits for a review.",
+      "description": "The Android Gradle plugin and the Kotlin plugins compile and package the release APK, so every update waits for a review. They have to fit each other and move in one PR. The Compose BOM is left to the preset: it is a library like the others, and CI shows whether it fits the plugins.",
       "matchPackageNames": [
         "/^com\\.android\\.application/",
         "/^com\\.android\\.tools\\.build:/",
-        "/^org\\.jetbrains\\.kotlin/",
-        "androidx.compose:compose-bom"
+        "/^org\\.jetbrains\\.kotlin/"
       ],
       "groupName": "Android build toolchain",
-      "groupSlug": "android-toolchain"
+      "groupSlug": "android-toolchain",
+      "automerge": false
+    },
+    {
+      "description": "The Gradle distribution and the mise tools (JDK, linters) are programs the release build and CI execute: review every update. Their own group, so they never hold back the preset's automerged one.",
+      "matchManagers": ["gradle-wrapper", "mise"],
+      "groupName": "Build tools",
+      "groupSlug": "build-tools",
+      "automerge": false
+    },
+    {
+      "description": "The unit test libraries run in the release build, which runs the unit tests first: review every update. Same group as the other build tools.",
+      "matchPackageNames": ["junit:junit", "org.json:json"],
+      "groupName": "Build tools",
+      "groupSlug": "build-tools",
+      "automerge": false
     }
   ]
 }

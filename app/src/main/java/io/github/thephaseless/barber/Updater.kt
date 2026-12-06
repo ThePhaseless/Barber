@@ -15,7 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -34,8 +37,11 @@ private const val DOWNLOAD_PREFIX = "https://github.com/ThePhaseless/barber/rele
 private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 private const val TIMEOUT_MS = 15_000
 
-// 1.0.0 is about 2 MB. The limit keeps a wrong or hostile release from filling the phone.
+// 1.0.0 is 1.3 MB. The limit keeps a wrong or hostile release from filling the phone.
 private const val MAX_APK_BYTES = 100L * 1024 * 1024
+
+// GitHub's answer about one release is a few kilobytes. The limit keeps a wrong or hostile one out of memory.
+private const val MAX_RELEASE_JSON_BYTES = 1024 * 1024
 
 /** A published release with its APK. [sha256] is lower-case hex. */
 data class Release(val version: String, val url: String, val size: Long, val sha256: String)
@@ -84,12 +90,90 @@ fun parseRelease(json: String): Release? = try {
     null
 }
 
+/** The text of [input], which is closed. More than [limit] bytes is an [IOException]. */
+fun readCapped(input: InputStream, limit: Int): String = input.use {
+    val bytes = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    while (true) {
+        val count = it.read(buffer)
+        if (count < 0) break
+        if (bytes.size() + count > limit) throw IOException("The answer is larger than $limit bytes")
+        bytes.write(buffer, 0, count)
+    }
+    bytes.toByteArray().decodeToString()
+}
+
+/** Why an update did not work. [message] is the string resource the card shows. */
+enum class UpdateFailure(val message: Int) {
+    NETWORK(R.string.update_failed_network),
+    HTTP(R.string.update_failed_http),
+    CHECKSUM(R.string.update_failed_checksum),
+    TOO_LARGE(R.string.update_failed_too_large),
+    INSTALL(R.string.update_failed_install),
+}
+
+/** A failure the updater found itself. [message] is for the log only. */
+class UpdateException(val failure: UpdateFailure, message: String) : IOException(message)
+
+/** An I/O error of [step], a step that stores the update on the phone, as an installer failure (a full disk). */
+inline fun <T> storing(step: () -> T): T = try {
+    step()
+} catch (e: IOException) {
+    throw UpdateException(UpdateFailure.INSTALL, "Storing the update failed: $e")
+}
+
+/** The failure to show for [e]: the updater's own, the network for any other I/O error, else the installer. */
+fun failureOf(e: Exception): UpdateFailure = when (e) {
+    is UpdateException -> e.failure
+    is IOException -> UpdateFailure.NETWORK
+    else -> UpdateFailure.INSTALL
+}
+
+/**
+ * Copies [input] to [output] and throws an [UpdateException] unless it is exactly [expectedSize] bytes with the
+ * SHA-256 [expectedSha256] (lower-case hex). Nothing past the expected size is written. [onProgress] gets the
+ * part done, from 0 to 1, after each block. Inline, so [onProgress] can suspend in a caller that can.
+ * An error while reading counts as the network's, one while writing as the installer's.
+ */
+inline fun copyVerified(
+    input: InputStream,
+    output: OutputStream,
+    expectedSize: Long,
+    expectedSha256: String,
+    onProgress: (Float) -> Unit,
+) {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    var total = 0L
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        if (total > expectedSize) {
+            throw UpdateException(UpdateFailure.TOO_LARGE, "The download is larger than the announced $expectedSize")
+        }
+        digest.update(buffer, 0, count)
+        storing { output.write(buffer, 0, count) }
+        onProgress(total.toFloat() / expectedSize)
+    }
+    if (total < expectedSize) {
+        throw UpdateException(UpdateFailure.NETWORK, "The download ended after $total of $expectedSize bytes")
+    }
+    val actual = digest.digest().joinToString("") { "%02x".format(it) }
+    if (actual != expectedSha256) {
+        throw UpdateException(UpdateFailure.CHECKSUM, "The download has the SHA-256 $actual, not $expectedSha256")
+    }
+}
+
 /** Whether an automatic check is due. A clock that moved back counts as due. */
 fun checkIsDue(now: Long, last: Long): Boolean = now - last >= CHECK_INTERVAL_MS || now < last
 
 /** What the update card shows. */
 sealed interface UpdateState {
     data object Idle : UpdateState
+
+    /** A check the user asked for is running. */
+    data object Checking : UpdateState
 
     /** The answer to a check the user asked for. */
     data object UpToDate : UpdateState
@@ -102,8 +186,7 @@ sealed interface UpdateState {
     /** The download is done and Android asks the user to confirm the installation of the session [session]. */
     data class Installing(val release: Release, val session: Int) : UpdateState
 
-    /** [detail] is the system's or the exception's message, shown as it is. */
-    data class Failed(val detail: String?) : UpdateState
+    data class Failed(val failure: UpdateFailure) : UpdateState
 }
 
 /** Whether a download or an installation is running. */
@@ -115,6 +198,10 @@ fun checkResult(latest: Release?, installed: String, silent: Boolean): UpdateSta
     silent -> UpdateState.Idle
     else -> UpdateState.UpToDate
 }
+
+/** The state while a check runs: only one from the menu shows, and never in place of a running update. */
+fun whileChecking(current: UpdateState, silent: Boolean): UpdateState =
+    if (silent || current.busy) current else UpdateState.Checking
 
 /** The state after a check: its [result], unless an update is running, which a late answer must not replace. */
 fun afterCheck(current: UpdateState, result: UpdateState): UpdateState = if (current.busy) current else result
@@ -173,7 +260,10 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
 
                 PackageInstaller.STATUS_FAILURE_ABORTED -> state = UpdateState.Available(installing.release)
 
-                else -> state = UpdateState.Failed(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
+                else -> {
+                    Log.w(TAG, "Installation failed: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+                    state = UpdateState.Failed(UpdateFailure.INSTALL)
+                }
             }
         }
     }
@@ -233,6 +323,7 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
     }
 
     private fun check(silent: Boolean) {
+        state = whileChecking(state, silent)
         if (checkJob?.isActive == true) {
             // One request at a time. A check from the menu makes the running one report what it finds.
             if (!silent) silentCheck = false
@@ -245,9 +336,11 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
             val result = try {
                 val latest = withContext(Dispatchers.IO) { fetchLatestRelease() }
                 checkResult(latest, installedVersion(), silentCheck)
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Log.w(TAG, "Update check failed: $e")
-                if (silentCheck) UpdateState.Idle else UpdateState.Failed(e.message)
+                if (silentCheck) UpdateState.Idle else UpdateState.Failed(failureOf(e))
             }
             // Read again here: an update the user started during the request stays.
             state = afterCheck(state, result)
@@ -264,7 +357,7 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Update failed: $e")
-                state = UpdateState.Failed(e.message)
+                state = UpdateState.Failed(failureOf(e))
             }
         }
     }
@@ -276,8 +369,12 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
             setRequestProperty("Accept", "application/vnd.github+json")
             // 404 is the answer of a repository that has no release yet.
             if (responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
-            if (responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP $responseCode")
-            parseRelease(inputStream.bufferedReader().use { it.readText() })
+            if (responseCode !=
+                HttpURLConnection.HTTP_OK
+            ) {
+                throw UpdateException(UpdateFailure.HTTP, "HTTP $responseCode")
+            }
+            parseRelease(readCapped(inputStream, MAX_RELEASE_JSON_BYTES))
         } finally {
             disconnect()
         }
@@ -288,37 +385,25 @@ class Updater(private val app: Application, private val scope: CoroutineScope) {
         val parameters = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         parameters.setAppPackageName(app.packageName)
         parameters.setSize(release.size)
-        val id = installer.createSession(parameters)
-        installer.openSession(id).use { session ->
+        val id = storing { installer.createSession(parameters) }
+        storing { installer.openSession(id) }.use { session ->
             try {
-                val digest = MessageDigest.getInstance("SHA-256")
                 val connection = open(release.url)
                 try {
                     if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                        throw IOException("HTTP ${connection.responseCode}")
+                        throw UpdateException(UpdateFailure.HTTP, "HTTP ${connection.responseCode}")
                     }
                     connection.inputStream.use { input ->
-                        session.openWrite("barber.apk", 0, release.size).use { output ->
-                            val buffer = ByteArray(64 * 1024)
-                            var total = 0L
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                total += count
-                                if (total > release.size) throw IOException("The download is larger than announced")
-                                digest.update(buffer, 0, count)
-                                output.write(buffer, 0, count)
-                                val progress = total.toFloat() / release.size
+                        storing { session.openWrite("barber.apk", 0, release.size) }.use { output ->
+                            copyVerified(input, output, release.size, release.sha256) { progress ->
                                 withContext(Dispatchers.Main) { state = UpdateState.Downloading(release, progress) }
                             }
-                            session.fsync(output)
+                            storing { session.fsync(output) }
                         }
                     }
                 } finally {
                     connection.disconnect()
                 }
-                val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                if (actual != release.sha256) throw IOException("The download does not match its checksum")
                 // Set before the commit: Android's first answer can arrive before this thread goes on.
                 withContext(Dispatchers.Main) {
                     confirmation = null

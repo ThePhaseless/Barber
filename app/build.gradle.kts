@@ -3,9 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The release key stays outside the repository. CI and a local release build pass it through these
-// variables; without them the release APK is built unsigned.
-val keystoreFile = providers.environmentVariable("BARBER_KEYSTORE_FILE").orNull
+// The release key stays outside the repository. A local release build passes it through these
+// variables; without them (or with an empty path) the release APK is built unsigned, as in CI,
+// which signs with apksigner after Gradle has finished.
+val keystoreFile = providers.environmentVariable("BARBER_KEYSTORE_FILE").orNull?.takeIf { it.isNotEmpty() }
 
 android {
     namespace = "io.github.thephaseless.barber"
