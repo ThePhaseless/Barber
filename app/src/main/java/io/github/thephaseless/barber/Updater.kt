@@ -32,8 +32,8 @@ import org.json.JSONException
 import org.json.JSONObject
 
 private const val TAG = "BarberUpdater"
-private const val RELEASES_URL = "https://api.github.com/repos/ThePhaseless/barber/releases/latest"
-private const val DOWNLOAD_PREFIX = "https://github.com/ThePhaseless/barber/releases/download/"
+private const val RELEASES_URL = "https://api.github.com/repos/ThePhaseless/Barber/releases/latest"
+private const val DOWNLOAD_PREFIX = "https://github.com/ThePhaseless/Barber/releases/download/"
 private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 private const val TIMEOUT_MS = 15_000
 
@@ -77,7 +77,8 @@ fun parseRelease(json: String): Release? = try {
         val digest = asset.optString("digest")
         val size = asset.optLong("size")
         val usable = asset.optString("name").endsWith(".apk") &&
-            url.startsWith(DOWNLOAD_PREFIX) &&
+            // GitHub names are case-insensitive, and the API answers with the repository's current spelling.
+            url.startsWith(DOWNLOAD_PREFIX, ignoreCase = true) &&
             Regex("sha256:[0-9a-f]{64}").matches(digest) &&
             size in 1..MAX_APK_BYTES
         if (usable && parseVersion(version) != null) {

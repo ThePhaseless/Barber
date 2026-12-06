@@ -60,6 +60,15 @@ class UpdaterTest {
     }
 
     @Test
+    fun theRepositoryNameMatchesInAnyCase() {
+        // GitHub names are case-insensitive, and its API answers with the current spelling of the repository.
+        for (repo in listOf("ThePhaseless/Barber", "ThePhaseless/barber", "thephaseless/BARBER")) {
+            val url = apkUrl.replace("ThePhaseless/barber", repo)
+            assertEquals(url, parseRelease(release(asset("barber-1.1.0.apk", url)))?.url)
+        }
+    }
+
+    @Test
     fun anApkFromAnotherPlaceIsRefused() {
         assertNull(parseRelease(release(asset("barber-1.1.0.apk", "https://example.com/barber-1.1.0.apk"))))
         assertNull(parseRelease(release(asset("barber-1.1.0.apk", apkUrl.replace("https://", "http://")))))

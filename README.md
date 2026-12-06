@@ -5,9 +5,9 @@
 <h1 align="center">Barber</h1>
 
 <p align="center">
-  <a href="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml"><img src="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/ThePhaseless/barber/releases/latest"><img src="https://img.shields.io/github/v/release/ThePhaseless/barber" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ThePhaseless/barber" alt="Licence"></a>
+  <a href="https://github.com/ThePhaseless/Barber/actions/workflows/ci.yml"><img src="https://github.com/ThePhaseless/Barber/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ThePhaseless/Barber/releases/latest"><img src="https://img.shields.io/github/v/release/ThePhaseless/Barber" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ThePhaseless/Barber" alt="Licence"></a>
 </p>
 
 Polska wersja: [README.pl.md](README.pl.md)
@@ -27,7 +27,7 @@ Barber is an Android app with a switch for every status bar icon. It needs no ro
 
 Download `barber-<version>.apk` from the latest release and install it. Barber runs on Android 8.0 or later.
 
-https://github.com/ThePhaseless/barber/releases/latest
+https://github.com/ThePhaseless/Barber/releases/latest
 
 Android lets an app change the status bar icons only with the `WRITE_SECURE_SETTINGS` permission, which can only be granted over ADB. You only need to do this once, and the app shows a short version of these steps when it starts without the permission:
 
@@ -67,7 +67,7 @@ On some phones the setting returns to the default after a restart, and the switc
 
 If you try Barber on another phone, please report what worked and what did not with the issue form:
 
-https://github.com/ThePhaseless/barber/issues/new/choose
+https://github.com/ThePhaseless/Barber/issues/new/choose
 
 ## Updates
 

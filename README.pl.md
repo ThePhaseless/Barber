@@ -5,9 +5,9 @@
 <h1 align="center">Barber</h1>
 
 <p align="center">
-  <a href="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml"><img src="https://github.com/ThePhaseless/barber/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/ThePhaseless/barber/releases/latest"><img src="https://img.shields.io/github/v/release/ThePhaseless/barber" alt="Najnowsze wydanie"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/ThePhaseless/barber" alt="Licencja"></a>
+  <a href="https://github.com/ThePhaseless/Barber/actions/workflows/ci.yml"><img src="https://github.com/ThePhaseless/Barber/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ThePhaseless/Barber/releases/latest"><img src="https://img.shields.io/github/v/release/ThePhaseless/Barber" alt="Najnowsze wydanie"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ThePhaseless/Barber" alt="Licencja"></a>
 </p>
 
 English version: [README.md](README.md)
@@ -27,7 +27,7 @@ Barber to aplikacja na Androida z przełącznikiem dla każdej ikony paska stanu
 
 Pobierz `barber-<wersja>.apk` z najnowszego wydania i zainstaluj. Barber działa na Androidzie 8.0 i nowszych.
 
-https://github.com/ThePhaseless/barber/releases/latest
+https://github.com/ThePhaseless/Barber/releases/latest
 
 Android pozwala aplikacji zmieniać ikony paska stanu tylko z uprawnieniem `WRITE_SECURE_SETTINGS`, które można nadać tylko przez ADB. Wystarczy zrobić to raz, a aplikacja pokazuje skróconą wersję tych kroków, gdy startuje bez uprawnienia:
 
@@ -67,7 +67,7 @@ W niektórych telefonach ustawienie wraca do domyślnego po ponownym uruchomieni
 
 Jeśli sprawdzisz Barbera na innym telefonie, zgłoś w formularzu, co zadziałało, a co nie:
 
-https://github.com/ThePhaseless/barber/issues/new/choose
+https://github.com/ThePhaseless/Barber/issues/new/choose
 
 ## Aktualizacje
 
