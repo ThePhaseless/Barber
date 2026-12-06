@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A status bar with three icons, the last one dimmed (hidden). -->
+<!-- A status bar (clock and two icons, the last one hidden) and the scissors that trim it. -->
+<!-- All of it lies within the 66dp safe zone: at most 33 from the centre (54, 54). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,12 +8,14 @@
     android:viewportHeight="108">
     <path
         android:fillColor="@color/launcher_foreground"
-        android:pathData="M34,38h40a5,5 0,0 1,0 10h-40a5,5 0,0 1,0 -10z" />
+        android:pathData="M35,30h10a5,5 0,0 1,0 10h-10a5,5 0,0 1,0 -10zM54,35a5,5 0,1 1,10 0a5,5 0,1 1,-10 0z" />
     <path
+        android:fillAlpha="0.4"
         android:fillColor="@color/launcher_foreground"
-        android:pathData="M38,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12zM54,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+        android:pathData="M68,35a5,5 0,1 1,10 0a5,5 0,1 1,-10 0z" />
     <path
-        android:fillAlpha="0.35"
-        android:fillColor="@color/launcher_foreground"
-        android:pathData="M70,56a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+        android:pathData="M65.25,47L46.5,72M42.75,47L61.5,72M38.5,76a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM59.5,76a5,5 0,1 1,10 0a5,5 0,1 1,-10 0z"
+        android:strokeColor="@color/launcher_foreground"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.5" />
 </vector>
