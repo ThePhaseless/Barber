@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Status bar icons</string>
+    <string name="app_name">Barber</string>
     <string name="subtitle">Choose which icons are visible</string>
     <string name="reset">Restore defaults</string>
     <string name="preview_description">Preview of the icons that are switched on</string>

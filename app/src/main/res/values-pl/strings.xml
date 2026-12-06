@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ikony paska stanu</string>
+    <string name="app_name">Barber</string>
     <string name="subtitle">Wybierz, które ikony mają być widoczne</string>
     <string name="reset">Przywróć domyślne</string>
     <string name="preview_description">Podgląd włączonych ikon</string>

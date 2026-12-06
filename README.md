@@ -1,4 +1,4 @@
-# Status bar icons
+# Barber: status bar icons
 
 Polska wersja: [README.pl.md](README.pl.md)
 

@@ -1,4 +1,4 @@
-# Ikony paska stanu
+# Barber: ikony paska stanu
 
 English version: [README.md](README.md)
 
