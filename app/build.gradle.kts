@@ -55,6 +55,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     testImplementation("junit:junit:4.13.2")
     // android.jar has only stubs of org.json; the updater's parser runs in JVM tests against this one.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     androidTestImplementation("androidx.test:runner:1.7.0")
 }
